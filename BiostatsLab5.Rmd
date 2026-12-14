@@ -1,0 +1,171 @@
+---
+title: 'Biostatistics Lab 5: Hypothesis Testing with RMarkdown'
+author:  
+  - "Dr. Yin STA5195"
+  - "Diana E. Dancea"
+date: "02-11-2025"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Review of Lab 4
+In the previous lab, we learned about statistical inference and confidence intervals — how they work and how they are calculated. We also reviewed how to preform one-sample and two-sample confidence intervals. In this lab, we will dive deeper into statistics and learn about hypothesis testing based on the one and two sample approach we did last time. 
+
+## Activity 1: Introduction to Hypothesis Testing
+In this activity, we will define and introduce the new topics: 
+
+- Hypothesis Testing: a statistical approach used to make inferences about a population using a sample.
+- Null Hypothesis: makes the claim that there is no effect or difference in the given data scenario.
+- Alternative Hypothesis: makes the claim that there is a difference or change in the given data; essentially, it is the opposite of the null hypothesis. 
+    
+Steps for testing a hypothesis: 
+
+  1) State and define the null and alternative hypothesis.
+  
+  2) Choose a significance level $\alpha$ to define the probability of rejecting the true null hypothesis. 
+  
+  3) Choose a test statistic, whether a t-test, z-test, etc. 
+  
+  4) Calculate the p-value, which gives us the probability of getting the results if $H_{0}$ is true. 
+  
+  5) Based on the p-value, either reject or fail to reject $H_{0}$. 
+  
+For an alternative hypothesis, there are 3 different tests: 
+
+  1) Two-tailed: looks at whether there exists a difference between the data assumed and the real data, such as an increase or decrease. 
+  
+  2) One-tailed $(<)$: considers if there is a significant increase, or in other words if the value is greater. 
+  
+  3) One-tailed $(>)$: considers if there is a significant decrease, or if the value is less than. 
+
+    
+Source: 
+
+https://www.statisticshowto.com/probability-and-statistics/hypothesis-testing/
+
+Conclusion: We successfully defined and explained how hypothesis testing works, as well as reviewing the various steps and components in the process. We also reviewed how null and alternative hypotheses are formed. 
+
+## Activity 2: One-Sample Hypothesis Testing
+For this section, we will learn more about hypothesis testing for one-sample confidence intervals. Before we go to our code, we first must define and explain our hypothesis. In the example below, we generate a random sample and we want to test if the average value of the set is equal to 50. It follows that our null and alternative hypotheses are: 
+
+-Null Hypothesis $(H_{0})$: The population mean is equal to 50.
+
+-Alternative Hypothesis $(H_{1})$: The population mean is not equal to 50.
+
+Now that we have explicitly defined how we will test the data, we can continue to our code. 
+
+```{r act2}
+#Goal of code: We will perform a one-sample t-test and interpret the results.
+
+#Inputs: First, we must load in the library and create our variables. 
+library(ggplot2)
+
+#For reproducibility, we set the seed.
+set.seed(143)
+
+#This creates a random sample that is normally distributed.
+sample_data <- rnorm(30, mean = 52, sd = 10)
+
+#Now we perform a one-sample t-test to test against a population mean of 50
+t_test_result <- t.test(sample_data, mu = 50)
+
+#Output: We can now print the test results and create a visual to better understand. 
+print(t_test_result)
+
+```
+Conclusion: After defining our null and alternative hypotheses and preforming the one-sample t-test, we can now interpret the results. If we look at the output from t_test_result, the table actually helps us understand what the results mean. The t-value is the test statistic, df represents the degrees of freedom regarding the sample size, the p-value tells us the probability of observing the sample data if $H_{0}$ is true, and CI represents the confidence interval which tells us the range that the true population mean would fall into. Based on our results, we see that the sample mean is not equal to 50, but 54.86066. Our t-value is 2.2974, which tells us how far away the sample mean is from our hypothesis of 50 regarding standard errors. Since we have 30 observations, there are 29 degrees of freedom, and our p-value is 0.02901 which leads us to conclude that because $0.02901<0.05$ we reject $H_{0}$. Ultimately, this means that there is significant evidence that the true population mean is different from 50. 
+
+As a result, in this section, we were able to successfully define a null and aternative hypothesis, preform and compute the results, and then finally interpret the results to see if the hypothesis is accepted or rejected. 
+
+## Activity 3: Two-Sample Hypothesis Testing
+In this section, it is similar to Activity 2, but now we extend the concept to a two-sample t-test. Our null and alternative hypotheses are as follows: 
+
+-Null Hypothesis $(H_{0})$: The means of the two groups are equal $(\mu_{1} = \mu_{2})$.
+
+-Alternative Hypothesis $(H_{1})$: The means of the two groups are not equal $(\mu_{1} \neq \mu_{2})$.
+
+```{r act3}
+#Goal of code: We will perform a two-sample t-test and interpret the results. 
+
+#Inputs: First, we must load in the library and create our variables. 
+library(ggplot2)
+
+#For reproducibility, we set the seed.
+set.seed(143)
+
+#This creates two independent random samples that are normally distributed.
+#Note that Sample 1 has a mean = 50, and Sample 2 with mean = 55
+group1 <- rnorm(30, mean = 50, sd = 10)
+group2 <- rnorm(30, mean = 55, sd = 10)
+
+#Now, we perform a two-sample t-test while assuming equal variances
+t_test_2samp <- t.test(group1, group2, var.equal = TRUE)
+
+#Output: We can now print the test results and create a visual to better understand. 
+print(t_test_2samp)
+```
+Conclusion: Given the results we get, we see that the t-statistic is -0.95435 which tells us that there is a significant difference between the two samples. We also know that the degrees of freedom are about $30+32-2=58$. The p-value is 0.3439, which implies that we fail to reject $H_{0}$ since 0.3439>0.05. This means there is no statistical significance between the groups' means. We also see that the confidence interval is (-8.36,2.96), and we note that it includes 0, so we cannot conclude that the means are significantly different. It is important to also see that the mean for group1 is 52.86, and group2 is 55.56, but even though they are different the difference is not statistically significant. 
+
+
+## Activity 4: Visualizing Hypothesis Testing Results
+For this section, we will visualize the results we have computed thus far. 
+
+```{r act4}
+#Goal of code: We will visualize the one-sample and two-sample results.
+
+#Inputs: First, we must load in the library and create our variables. 
+library(ggplot2)
+
+#This creates a random sample that is normally distributed.
+#For reproducibility, we set the seed.
+set.seed(143)
+sample_data_one <- rnorm(30, mean = 52, sd = 10)
+
+#Now we perform a one-sample t-test to test against a population mean of 50
+t_test_result <- t.test(sample_data_one, mu = 50)
+
+#This creates two independent random samples that are normally distributed.
+#Note that Sample 1 has a mean = 50, and Sample 2 with mean = 55
+group1 <- rnorm(30, mean = 50, sd = 10)
+group2 <- rnorm(30, mean = 55, sd = 10)
+
+#Now, we perform a two-sample t-test while assuming equal variances
+t_test_2samp <- t.test(group1, group2, var.equal = TRUE)
+
+#Creating a dataframe for the two-sample visualization
+df <- data.frame(
+  Group = rep(c("Group 1", "Group 2"), each = 30),
+  Values = c(group1, group2)
+)
+
+#Output: We can visualize the results using a histogram and a box plot. 
+ggplot(data.frame(sample_data_one), aes(x = sample_data_one)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 10, fill = "lightblue", 
+                 color = "black",
+                 alpha = 0.7) +
+  geom_density(color = "red", linewidth = 1) +
+  geom_vline(xintercept = 50, linetype = "dashed", color = "blue", linewidth = 1) +
+  labs(title = "One-Sample t-Test: Sample Distribution",
+       x = "Sample Values", y = "Density") +
+  theme_minimal()
+
+#Making the Boxplot to compare
+ggplot(df, aes(x = Group, y = Values, fill = Group)) +
+  geom_boxplot() +
+  theme_minimal() +
+  ggtitle("Boxplot of Two Sample Groups")
+
+
+
+
+```
+Conclusion: In this section, we were able to use the code from Activities 2 and 3 to create visuals to better understand how the sample means are behaving. 
+
+## Activity 5: Embedding and Knitting
+Similar to the previous labs, in order to embed any visuals or R code into the document, we must knit the RMarkdown file together. To do this, we press the 'Knit' button in the upper left hand corner in RStudio to generate our pdf or html. 
+
+## Summary
+In this lab, we explored how to preform hypothesis testing, including how to form null and alternative hypotheses and how to calculate the statistical values that allow one to either reject or fail to reject the null hypothesis. We also showed how to visualize the hypothesis testing results to better understand how the data behaves. 

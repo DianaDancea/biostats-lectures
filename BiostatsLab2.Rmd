@@ -1,0 +1,105 @@
+---
+title: "Biostatistics Lab 2: Descriptive Statistics with RMarkdown"
+author: 
+  - "Dr. Yin STA5195"
+  - "Diana E. Dancea"
+date: "2025-01-23"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Activity 1: Review of R Basics
+In the previous lab, we learned about setting up R and RStudio, as well as getting RMarkdown installed and working in the environment, along with the different data types in R. In this lab, we'll learn more about how to use it to analyze data and create visualizations. 
+
+## Activity 2: Loading Data into RMarkdown
+In this activity, we're given the dataset 'aflsmall2.csv' 
+```{r act2}
+#Goal of code: Load the data into the environment.  
+
+#Inputs: aflsmall2.csv file 
+#First we import the library readr.
+library(readr)
+
+#Now we run this command to load the data in: 
+data <- read_csv("aflsmall2.csv", show_col_types = FALSE)
+
+#Outputs: Here we will inspect the the data to see if it loaded correctly.
+#View(data) - note that this command works in RStudio but it cannot 
+#embed the entire data set in the document.
+#So, we use the head command to show the first 6 entries of the data. 
+head(data)
+
+```
+Conclusion: The data was loaded in correctly, and we can see that there are 3 columns and 4,296 rows.
+
+## Activity 3: Descriptive Statistics
+For this section, we will learn how to calculate measures of central tendency and dispersion on the data we have. In other words, we'll calculate the mean and median, then the standard deviation and range. 
+
+```{r act3}
+
+#Goal for Activity 3: calculating the mean and median, 
+#then the standard deviation and range, of the data we have. 
+
+#Inputs: The data set we loaded in the environment during Activity 2. 
+
+#Note: We are interested in the margin column, 
+#because the ID and Year do not give us much new information for analysis.
+
+#Now we will run the commands for mean and median:
+mean <- mean(data$margin, na.rm = TRUE)
+median <- median(data$margin, na.rm = TRUE)
+
+#na.rm = TRUE means that if there are any missing values or NA, they will be removed. 
+
+#Now we will run the commands for standard deviation and range:
+standDev <- sd(data$margin, na.rm = TRUE)
+range <- range(data$margin, na.rm = TRUE)
+
+#Outputs: the values are shown below.
+print(mean)
+print(median)
+print(standDev)
+print(range)
+```
+Conclusion: We were able to calculate the measures of central tendency and dispersion for the data. We see that the mean is 36.2, the median is 31, the standard deviation is 27.6, and the range is 0-164.
+
+## Activity 4: Embedding Visualizations
+In this section, we will do something a little different - because we will work with visualization. Since we are using RMarkdown, we can actually embed visualizations directly into the document we are writing using R code chunks. 
+```{r act4}
+
+#Goal for Activity 4: we will use ggplot2 to create visualizations with the data we have.  
+
+#Inputs: The data from Activity 2. 
+
+#Note: in order to plot, we have to load in the library ggplot2
+library(ggplot2)
+
+#Now we will run the command to create and output a histogram:
+ggplot(data, aes(x = margin)) +
+  geom_histogram(binwidth = 1, fill = "cadetblue1", color = "black") +
+  theme_minimal()
+
+#Now we will run the command to create and output a boxplot:
+ggplot(data, aes(y = margin)) +
+  geom_boxplot(fill = "darkseagreen1") +
+  theme_minimal()
+
+#Now we will run the command to create and output a scatter plot: 
+ggplot(data, aes(x = year, y = margin)) +
+  geom_point(color = "darkorchid1") +
+  theme_minimal()
+
+```
+Conclusion: We were able to create embedded visuals using RMarkdown. 
+
+## Activity 5: Interpretation and Reporting
+Now that we have our visuals, we can start interpreting them. When conducting Exploratory Data Analysis, we are trying to understand the patterns in the data and what it represents. For example, the scatter plot in Activity 4 shows us the relationship between the year and the margin values - we can use this to spot possible trends, such as note how the margin goes down between 1996 and 2003. Another example, the boxplot and histogram help us understand the distribution of data. If we were working in a real-world scenario, like research or business analytics, it is extremely important that we communicate clearly and concisely what we see about the data because it may impact business development or research advancements. 
+
+## Activity 6: Knitting and Presentation
+Given that we've made it thus far in the lab, we now have to knit everything together so that we can generate our HTML or Pdf. To do that, we press the 'Knit' button in the upper left hand corner in RStudio. 
+
+## Summary
+In this lab, we reviewed how to knit a document together in RMarkdown, but we also introduced new coding tools - such as finding the measures of central tendency and dispersion using R commands. Another important topic we focused on was Exploratory Data Analysis using visualizations, which helped us learn how to implement 'ggplot2' and how to load data into the RStudio environment. Overall, it was a great lab which allowed me to practice my R skills to feel more confident coding. 

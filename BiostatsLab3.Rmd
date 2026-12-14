@@ -1,0 +1,138 @@
+---
+title: 'Biostatistics Lab 3: Probability and Distributions with RMarkdown'
+author: 
+  - "Dr. Yin STA5195"
+  - "Diana E. Dancea"
+date: "2025-02-05"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Review of Lab 2
+In the previous lab, we learned about how to calculate descriptive statistics using R and RMarkdown, as well as how to make visualizations. In this lab, we'll learn more about how to use the tools we have with the software to compute and simulate probabilities and distributions. 
+
+## Activity 1: Simulating Probability Concepts
+In this activity, we are trying to simulate various scenarios to better understand probability.
+```{r act2}
+#Scenario 1: Simulating Coin Flips
+#Goal of code: To simulate 100 coin flips and visualize the results.
+
+#Inputs: For this example, we don't have any files or specific packages to import. 
+#So, we can start with creating our variables: 
+flips <- sample(c("Heads", "Tails"), size = 100, replace = TRUE)
+
+#Output: Displays the table with the flip results. 
+#The line below shows the count for heads and tails, so we can see the results. 
+table(flips)
+
+#Scenario 2: Simulating Dice Rolls
+
+#Input: our variables below that sample the dice rolls and then display
+dice_rolls <- sample(1:6, size = 100, replace = TRUE)
+
+#Output: Displays the table with the frequency of each face. 
+#table shows the frequency of each face on the dice.
+table(dice_rolls) 
+
+```
+Conclusion: We were able to successfully simulate coin flips and dice rolls. 
+
+## Activity 2: Simulating Probability Distributions
+For this section, we will learn more about the various distributions that exist in probability through visualizations. 
+
+```{r act3}
+
+#Scenario 1: Simulating Binomial Distribution
+#Goal of code: To simulate and visualize the bionomial distribution using a historgram.
+
+#Inputs: First, we create our variables, including a random binomial sample. 
+binom_data <- rbinom(n = 100, size = 10, prob = 0.5)
+
+#Output: Next, we create the histogram. 
+hist(binom_data, breaks = 10, col = "skyblue", 
+     main = "Binomial Distribution", xlab = "Number of Successes")
+
+#Scenario 2: Simulating Normal Distribution
+#Goal of code: To simulate and visualize the normal distribution using a ggplot2. 
+
+#Inputs: First, we have to import ggplot2. 
+library(ggplot2)
+#Then, we create our variables, including a random normal sample. 
+norm_data <- rnorm(1000, mean = 50, sd = 10)
+
+#Now, we create a histogram to better understand what is happening in the data. 
+hist(norm_data, breaks = 30, col = "lightgreen", 
+     main = "Normal Distribution",
+     xlab = "Value", probability = TRUE)
+
+#This line adds the density curve the histogram, next we will use ggplot. 
+lines(density(norm_data), col = "red", lwd = 2)
+
+#When working with ggplot2, we need to use a data frame. 
+#Inputs: creating a data frame that takes in the normal distribution data. 
+df <- data.frame(norm_data)
+
+#Output: Plotting the histogram with density curve
+ggplot(df, aes(x = norm_data)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 30, fill = "blue", alpha = 0.5) +
+  geom_density(color = "red", linewidth = 1.2) + 
+  labs(title = "Histogram and Density of Normal Distribution", x = "Value", y = "Density")
+
+
+```
+Conclusion: We were able to create random samples for both the bionmial and normal distribution, as well as plot them with histograms. 
+
+## Activity 3: Visualizing Probability Distributions
+In this section, we will dive a little deeper into the data by comparing the binomial and normal distributions on a single plot, as well as discussing the characteristics of each distribution. 
+```{r act4}
+
+#Goal for Activity 3: Compare the binomial and normal distributions.  
+
+#Inputs: First, we have to import ggplot2. 
+library(ggplot2)
+#Note: we must find the mean and the variance before plotting.
+#These are the variables:
+n <- 10   
+p <- 0.5
+size <- 1000  
+
+#Now, we simulate the binomial distribution
+binom_data <- rbinom(size, n, p)
+
+#Next, we compute mean and variance
+binom_mean <- n * p
+binom_var <- n * p * (1 - p)
+binom_sd <- sqrt(binom_var)
+
+#Then, we simulate the normal distribution with same 
+#mean and variance as the binomial distribution. 
+norm_data <- rnorm(size, mean = binom_mean, sd = binom_sd)
+
+#Next, we create our data frames so we can use ggplot.
+df_binom <- data.frame(value = binom_data, Distribution = "Binomial")
+df_norm <- data.frame(value = norm_data, Distribution = "Normal")
+
+#Creating a data frame with the combined data.
+df_combined <- rbind(df_binom, df_norm)
+
+#Finally, we plot the values together. 
+ggplot(df_combined, aes(x = value, color = Distribution, fill = Distribution)) +
+  geom_density(alpha = 0.4) +
+  labs(title = "Comparison of Binomial and Normal Distributions",
+       x = "Value", y = "Density") +
+  theme_minimal() +
+  scale_color_manual(values = c("blue", "red")) + 
+  scale_fill_manual(values = c("blue", "red"))
+
+
+```
+Conclusion: It is interesting to note that our approach shows how a binomial distribution can approximate a normal distribution if n is sufficiently large. It is also interesting to see that there is quite a bit of overlap between the values. One important note is that the bionomial distribution represents independent coin flips and the normal distribution is symmetric around the mean. 
+
+## Activity 4: Embedding and Knitting
+Similar to the previous labs, in order to embed any visuals or R code into the document, we must knit the RMardown file together. To do this, we press the 'Knit' button in the upper left hand corner in RStudio to generate our pdf or html. 
+
+## Summary
+In this lab, we explored how to create random samples for multiple distributions, how to approximate the normal distribution using the bionmial distribution, and in general how to visualize them in RMarkdown. 

@@ -1,0 +1,160 @@
+---
+title: 'Biostatistics Lab 8: Time Series Analysis with RMarkdown'
+author:  
+  - "Dr. Yin STA5195"
+  - "Diana E. Dancea"
+date: "03-26-2025"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE) 
+```
+
+## Review of Lab 7
+In the previous lab, we learned about the various types of regression analysis, including simple linear regression and multiple linear regression. We also delved into the different ways we can create diagnostic plots and run statstical tess. In this lab, we will learn more about Time Series Analysis. 
+
+## Activity 1: Time Series Visualization
+In this activity, we will define and introduce the new topics: 
+
+## **Introduction to Time Series**
+**Time series data** consists of observations collected sequentially over time. It has the following components:
+
+- **Trend**: Long-term direction of the data.
+- **Seasonality**: Regular, repeating patterns or cycles.
+- **Cyclic patterns**: Fluctuations not of fixed period.
+- **Random noise**: Irregular, unpredictable variation.
+
+Time series data is widely used and has many applications in:
+
+- **Finance**: Forecasting stock prices.
+- **Environmental science**: Analyzing temperature change.
+- **Economics**: GDP growth and inflation trends.
+- **Public health**: Monitoring disease incidence over time.
+- **Engineering**: Modeling system performance based on different parameters.
+    
+Source: 
+
+https://www.statology.org/the-definitive-introduction-to-time-series-analysis/ 
+
+Now, we will show how one can preform a time series analysis using R. For this example, we will use the in-built R dataset 'AirPassengers' as the data source. 
+
+```{r Activity1}
+#Goal: Preform a time series analysis using 'AirPassengers'
+
+#Inputs: 
+#First, we load in our packages and define our variables: 
+library(tsibble)
+library(dplyr)
+
+#Now we read in the time series data
+data <- as_tsibble(AirPassengers)
+
+#Output: Here we display the results
+glimpse(data)
+
+```
+
+Conclusion: We successfully defined and explained what time series analysis is and how it works, as well as gave an example of how to preform a time series analysis using R.
+
+## Activity 2: Time Series Visualization
+For this section, we will extend the concept from Activity 1 to review how to take in time series data and visualize it using ggplot2 to help understand trends over time. 
+
+```{r Activity2}
+#Goal: Visualize time series analysis data using ggplot2. 
+
+#Inputs: 
+#First, we load in our packages and define our variables: 
+library(tsibble)
+library(ggplot2)
+
+#Now we read in the time series data
+data <- as_tsibble(AirPassengers)
+
+#Output: Generating the plot 
+ggplot(data, aes(x = index, y = value)) +
+  geom_line() +
+  labs(title = "AirPassengers Time Series",
+       x = "Year",
+       y = "Number of Passengers") +
+  theme_minimal()
+
+```
+
+Conclusion: We successfully visualized time series data from the 'AirPassengers' data set. 
+
+## Activity 3: Time Series Decomposition
+In this section, we delve deeper into the concept of time series decomposition and show how to preform decomposition using both **additive** and **multiplicative** models in R. 
+
+To understand more of the background on the models, we can see that both additive and multiplicative decompositions help isolate trend, seasonal, and irregular components, however they have different assumptions. The additive model assumes constant seasonal effects, while the multiplicative model assumes proportional seasonal variation; knowing the difference between the models allows us to better understand when to use what model based on our research goals.
+
+Source: 
+
+https://www.statology.org/time-series-decomposition-extracting-seasonal-trend-residual-components/ 
+
+```{r Activity3}
+#Goal of code: Preform Time Series Decomposition using additive and multiplicative models in R. 
+
+#Input: First, we have to format our data so that it's readable:
+ts_data <- ts(AirPassengers, start = c(1949, 1), frequency = 12)
+
+#Then we create the different additive and multiplicative models:
+decomposed_add <- decompose(ts_data, type = "additive")
+decomposed_mult <- decompose(ts_data, type = "multiplicative")
+
+#Output: now we are creating the plots
+plot(decomposed_add)
+plot(decomposed_mult)
+```
+
+Conclusion: We successfully explained the concept of time series decomposition and demonstrated the various techniques to decompose time series data using different models. 
+
+## Activity 4: Forecasting with ARIMA
+In this section, we will explain what ARIMA is and show how to preform forecasting using ARIMA. 
+
+### Introduction to ARIMA Models
+ARIMA stands for **AutoRegressive Integrated Moving Average** and is a widely used method for time series forecasting that combines the following three components:
+
+- **AutoRegressive (AR)**: A model that uses the dependency between an observation and a number of lagged observations.
+- **Integrated (I)**: The differencing of raw observations to make the time series stationary.
+- **Moving Average (MA)**: A model that uses the dependency between an observation and a residual error from a moving average model applied to lagged observations.
+
+The ARIMA model is defined as ARIMA(p, d, q):
+- `p`: the number of lag observations included in the model (AR part)
+- `d`: the number of times that the raw observations are differenced (I part)
+- `q`: the size of the moving average window (MA part)
+
+**Note**: We will use the `auto.arima()` function to automatically select the best-fitting ARIMA model.
+
+Sources: 
+
+-https://www.statology.org/how-to-implement-arima-modeling-in-python/ 
+
+-https://www.statology.org/how-to-use-seasonal-arima-sarima-for-time-series-forecasting-in-python/ 
+
+```{r Activity4}
+#Goal of code: Successfully implement ARIMA forecasting in R
+
+##Inputs: 
+#First,we need to load in our packages.
+library(forecast) 
+
+#Then we fit our ARIMA model with our previous data from Activity 3
+fit <- auto.arima(ts_data)
+
+#Next, we forecast the next 12 months
+forecasted <- forecast(fit, h = 12)
+
+#Outputs: 
+#Now, we will generate the summary of the model and then create the visual
+summary(fit)
+plot(forecasted)
+
+```
+Conclusion: We successfully explained what forecasting with ARIMA is and how to implement it in R. 
+
+## Activity 5: Embedding and Knitting
+Similar to the previous labs, in order to embed any visuals or R code into the document, we must knit the RMarkdown file together. To do this, we press the 'Knit' button in the upper left hand corner in RStudio to generate our pdf or html. 
+
+## Summary
+In this lab, we explored what time series analysis is and how to preform time series decompostion and forecasting with ARIMA using R. We also showed how someone could create visuals and plots to understand the trends in the time series data. 

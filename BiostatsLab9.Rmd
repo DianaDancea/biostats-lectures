@@ -1,0 +1,257 @@
+---
+title: 'Biostatistics Lab 9: Nonparametric Methods in Statistics with RMarkdown'
+author:  
+  - "Dr. Yin STA5195"
+  - "Diana E. Dancea"
+date: "03-31-2025"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE) 
+```
+
+## Review of Lab 8
+In the previous lab, we learned about Time Series Analysis and how to preform decomposition and how to evaluate different kinds of models for forecasting using ARIMA. We also delved into how to create visualizations. In this lab, we will learn more about nonparametric methods in statistics and how to use them. 
+
+## Activity 1: Introduction to Nonparametric Methods
+In this activity, we will define and introduce the new topics: 
+
+## Importance of Nonparametric Methods
+Nonparametric methods are essential tools in statistics because they do **not rely on assumptions** about the underlying distribution of the data. This makes them especially robust in real-world situations where:
+
+- Data is **not normally distributed**
+- Sample sizes are **small**
+- The data is **ordinal** (ranked) or **nominal** (categorical)
+- Outliers may distort parametric test results
+
+These methods offer a flexible alternative when parametric assumptions (e.g., normality, homogeneity of variances) are violated.
+
+## Key Nonparametric Tests
+- **Mann-Whitney U Test**: Compares two independent groups.
+- **Kruskal-Wallis Test**: Compares more than two independent groups.
+- **Wilcoxon Signed-Rank Test**: Compares two related (paired) samples.
+- **Spearman’s Rank Correlation**: Measures monotonic association between two variables.
+
+    
+Source: 
+
+https://www.statology.org/an-introduction-to-non-parametric-statistics/
+
+We successfully defined and introduced key nonparametric tests. Now, we will explain how to implement them using R.
+
+## Activity 2: Mann-Whitney U Test for Two Independent Samples
+For this section, we will delve into the Mann-Whitney U Test for two inpendent samples. 
+
+## Review of the Test
+The **Mann-Whitney U test** is used to compare the distributions of two independent groups based on their ranks. It does not assume normality and is ideal for ordinal or non-normally distributed data.
+
+
+```{r Activity2}
+
+#Goal: To show how the Mann-Whitney U Test works
+
+#Input: These are our samples, in this example we assume the data is test scores
+method_A <- c(78, 85, 88, 92, 70, 75)
+method_B <- c(60, 65, 72, 68, 74, 69)
+
+#Output: Generating the results
+#Here we preform the test
+wilcox.test(method_A, method_B, exact = FALSE)
+
+#Here we set up the graph to better understand the results
+scores <- c(method_A, method_B)
+group <- factor(c(rep("Method A", length(method_A)), rep("Method B", length(method_B))))
+boxplot(scores ~ group,
+        main = "Comparison of Test Scores by Teaching Method",
+        ylab = "Test Scores",
+        col = c("lightblue", "lightgreen"))
+
+```
+
+Conclusion: We successfully implemented the Mann-Whitney U Test for Two Independent Samples. 
+
+## Activity 3: Kruskal-Wallis Test for More than Two Independent Samples
+In this section, we delve deeper into another important key nonparametric method - the Kruskal-Wallis Test for more than two Independent Samples. 
+
+The Kruskal-Wallis test is a nonparametric alternative to one-way ANOVA. It compares ranked values across three or more groups to determine if at least one group distribution differs.
+
+Source: 
+
+https://www.statology.org/kruskal-wallis-test/ 
+
+```{r Activity3}
+#Goal: To show how the Kruskal-Wallis Test works
+
+#Input: These are our samples, in this example we assume the data is medical in nature
+treatment_A <- c(7, 9, 6, 8)
+treatment_B <- c(12, 14, 11, 13)
+treatment_C <- c(5, 6, 4, 7)
+recovery_times <- c(treatment_A, treatment_B, treatment_C)
+groups <- factor(c(rep("A", 4), rep("B", 4), rep("C", 4)))
+
+#Output: Generating the results
+#Here we preform the test
+kruskal.test(recovery_times ~ groups)
+
+#Here we set up the box plot to better understand the results
+boxplot(recovery_times ~ groups,
+        main = "Recovery Times by Treatment Group",
+        xlab = "Treatment Group",
+        ylab = "Recovery Time (days)",
+        col = c("orange", "skyblue", "pink"))
+
+```
+
+Conclusion: We successfully explained showed how the Kruskal-Wallis Test works for more than two independent samples.
+
+## Activity 4: Wilcoxon Signed-Rank Test for Paired Data
+In this section, we will explain what the Wilcoxon Signed-Rank Test for Paired Data is and how it works using R. 
+
+## Review of the Wilcoxon Signed-Rank Test
+
+The **Wilcoxon signed-rank test** is a nonparametric alternative to the **paired t-test** used to compare **two related (paired) samples**. It assesses whether the **median difference** between paired observations is significantly different from zero.
+
+### Key Points:
+- Ranks the **absolute differences** between pairs.
+- Assigns signs to the ranks based on the direction of difference.
+- The test statistic is based on the **sum of signed ranks**.
+- Does **not assume normality**, but assumes **symmetry** in the distribution of differences.
+
+### Hypotheses:
+- \( H_0 \): The median difference between paired samples is zero.
+- \( H_A \): The median difference is not zero.
+
+Source: 
+https://www.statology.org/wilcoxon-signed-rank-test/ 
+
+## Implementing the Wilcoxon Signed-Rank Test in R
+
+```{r Activity4}
+
+#Note that in this example, we use a case study comparing test scores before and after a workshop. 
+
+#Goal of code: Successfully implement the Wilcoxon Signed-Rank Test in R
+
+#Input: Here we have the paired data for the Before and After test scores
+before <- c(65, 70, 72, 68, 74, 69)
+after <- c(75, 78, 74, 73, 80, 77)
+
+#Output: Generating the results
+#Here we preform the Wilcoxon Signed-Rank Test
+wilcox.test(before, after, paired = TRUE)
+
+#Now we generate the Paired Line Plot
+plot(before, type = "b", col = "blue", pch = 16, ylim = c(60, 85),
+     ylab = "Test Scores", xlab = "Student", main = "Scores Before and After Workshop")
+lines(after, type = "b", col = "red", pch = 16)
+legend("topleft", legend = c("Before", "After"), col = c("blue", "red"), pch = 16)
+
+#Or we can also create a Boxplot alternative graph
+boxplot(before, after, names = c("Before", "After"),
+        main = "Test Scores Before vs After",
+        col = c("lightgray", "lightblue"))
+```
+Conclusion: We successfully explained showed how the Wilcoxon Signed-Rank Test works and how to implement it in R. 
+
+## Activity 5: Spearman’s Rank Correlation for Monotonic Relationships
+In this activity, we will show how to use Spearman’s Rank Correlation for Monotonic Relationships. 
+
+## Review of Spearman’s Rank Correlation
+
+**Spearman’s rank correlation coefficient** (denoted by \( \rho \), or *rho*) is a **nonparametric** measure used to assess the **strength and direction** of the **monotonic relationship** between two continuous or ordinal variables.
+
+### When to Use:
+- When the relationship is **not necessarily linear**, but **consistently increasing or decreasing**.
+- When data is **ordinal**, **not normally distributed**, or **has outliers**.
+
+### How it Works:
+- Converts raw data into **ranks**.
+- Measures how well the ranked values of one variable predict the ranked values of another.
+- The output includes:
+  - **rho**: correlation coefficient from –1 to +1
+  - **p-value**: to test the null hypothesis of no association
+
+### Interpreting Results:
+- \( \rho \approx 1 \): strong positive monotonic relationship
+- \( \rho \approx -1 \): strong negative monotonic relationship
+- \( \rho \approx 0 \): no monotonic relationship
+- A **p-value < 0.05** suggests a statistically significant association.
+
+Source: 
+
+https://www.statology.org/spearman-correlation-in-r/ 
+
+## Implementing Spearman’s Rank Correlation in R
+
+```{r Activity5}
+
+##Note that in this example, we’ll analyze a dataset showing hours studied vs. exam scores. 
+
+#Input: This is our example data
+hours_studied <- c(2, 3, 5, 7, 9, 10, 11, 13, 14)
+exam_scores <- c(50, 55, 65, 70, 72, 80, 85, 90, 95)
+
+#Output: Generating the results
+#Here we preform Spearman's Rank Correlation
+cor.test(hours_studied, exam_scores, method = "spearman")
+
+#Now we generate the plot to understand the results visually
+plot(hours_studied, exam_scores,
+     main = "Spearman's Rank Correlation",
+     xlab = "Hours Studied",
+     ylab = "Exam Scores",
+     pch = 19,
+     col = "darkgreen")
+```
+
+
+## Activity 6: Visualization and Interpretation
+
+In this section, we discuss how to know which visual to use for which method.
+
+## Visualizing Nonparametric Test Results
+
+Visualizations are essential for exploring and communicating the results of nonparametric tests. Since these tests are based on **ranks** or **medians**, rather than means and variances, the following visualizations are especially useful:
+
+| Test                        | Recommended Plot     | Purpose                                      |
+|----------------------------|----------------------|----------------------------------------------|
+| **Mann-Whitney U Test**    | Boxplot, Violin Plot | Compare distributions of two groups          |
+| **Kruskal-Wallis Test**    | Boxplot, Strip Chart | Compare 3+ groups                            |
+| **Wilcoxon Signed-Rank**   | Paired Line Plot     | Visualize change within paired samples       |
+| **Spearman Correlation**   | Scatter Plot         | Assess strength and direction of association |
+
+These visualizations help identify:
+
+- **Differences in central tendency** (median)
+
+- **Spread or variability**
+
+- **Outliers**
+
+- **Patterns or monotonic trends**
+
+### Example: Boxplot for Mann-Whitney U Test
+
+```{r Activity6}
+method_A <- c(78, 85, 88, 92, 70, 75)
+method_B <- c(60, 65, 72, 68, 74, 69)
+scores <- c(method_A, method_B)
+group <- factor(c(rep("Method A", length(method_A)), rep("Method B", length(method_B))))
+
+boxplot(scores ~ group,
+        main = "Test Score Distribution by Teaching Method",
+        ylab = "Test Scores",
+        col = c("lightblue", "lightgreen"))
+```
+
+Note how each section has its own visual as well in the previous activities. 
+Source: 
+
+https://guides.library.ucla.edu/c.php?g=180624&p=9224430
+
+## Activity 7: Embedding and Knitting
+Similar to the previous labs, in order to embed any visuals or R code into the document, we must knit the RMarkdown file together. To do this, we press the 'Knit' button in the upper left hand corner in RStudio to generate our pdf or html. 
+
+## Summary
+In this lab, we explored how nonparametric methods in statistics work and how to implement them in R. We also showed how someone could create visuals and plots to understand the data. 

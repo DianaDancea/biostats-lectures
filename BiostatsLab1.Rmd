@@ -1,0 +1,77 @@
+---
+title: "Biostatistics Lab 1: R Basics and RMarkdown"
+author: 
+  - "Dr. Yin STA5195"
+  - "Diana E. Dancea"
+date: "2025-01-14"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Activity 1: Setting up R and RStudio
+
+In this lab, we learn about setting up RStudio and RMarkdown. First, you must have R installed from https://www.r-project.org/. Once that is done, you download RStudio from https://posit.co/download/rstudio-desktop/. Once these two steps are finished, you will see the RStudio interface and environment open, then you can continue to the next activity. 
+
+## Activity 2: Basic R Syntax and Operations
+
+Once inside the environment, you can install the necessary packages using the Console. Note that there are different types of variables, like numeric for numbers and characters for strings of words. You can also create R scripts to run code: 
+```{r act}
+#This is the script that I ran for Activity 2.
+
+#Goal of code: I created a function that takes a number and increases it by one. 
+
+#Inputs:
+
+add_one <- function(starting_value = 0 ){
+  new_value <- starting_value + 1
+  print(new_value)
+  }
+  
+#Calling the function with different numbers
+#Outputs:
+add_one(starting_value = 10)
+
+add_one(starting_value = 15)
+
+add_one(starting_value = 22)
+
+```
+
+Conclusion: The function worked correctly and the output was displayed. Recall that one can create different kinds of variables, like 
+```{r act2}
+string_variable <- "This is a sentence."
+```
+
+## Activities 3 and 4: Introduction to RMarkdown and Rendering RMarkdown Documents
+
+RMarkdown is a package in R that allows users to create various types of documents, like pdf, Word documents, html, etc. and for it to work, you must also install Knitr. Once all the packages are installed, you can click the **Knit** button and a document will be generated that includes both the content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r act3}
+
+print("Hello world!")
+
+#Goal for activities 3 and 4: creating a RMarkdown file and using Knit
+
+#Inputs: 
+
+#Step 1) Click the plus button at the top left corner in RStudio and select RMarkdown.
+#Step 2) Start typing the information as normal, similar to LaTeX, 
+#and if you would like to write code you can create code chunk
+#Step 3) Once you are done writing everything, 
+#you can press 'Knit' and it will render the document as you choose
+
+#Output: 
+#The output would be the rendered document 
+
+#Conclusion: 
+#We are able to create an RMarkdown file and render the document. 
+
+```
+
+## Activity 5: Lab Summary
+
+In this lab, we discussed the basics of setting up R and RMarkdown in order to render documents and run code. R and RMarkdown are important tools for statistical analysis because it allows Data Scientists and researchers to input their data, run tests and write code to analyze it, and write about their findings all in one place. Overall, it is very useful for helping the process of data analysis become more efficient. 
+

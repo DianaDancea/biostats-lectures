@@ -1,0 +1,183 @@
+---
+title: 'Biostatistics Lab 7: Regression Analysis with RMarkdown'
+author:  
+  - "Dr. Yin STA5195"
+  - "Diana E. Dancea"
+date: "03-19-2025"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(warning = FALSE, message = FALSE) 
+```
+
+## Review of Lab 6
+In the previous lab, we learned about ANOVA and Chi-square tests and how to implement them using R. In today's lab, we will focus on regression analysis, which is a statistical method for modeling relationships between a dependent variable and one or more independent variables. It has many real-world applications and is widely used in economics, finance, biology, and many other fields to predict outcomes and understand relationships between variables.
+
+
+## Activity 1: Introduction to Regression Analysis
+In this activity, we will define and introduce the new topics: 
+
+## **Introduction to Regression Analysis**
+**Regression analysis** is a statistical method used to understand the relationship between two variables, typically x and y, where x is the predictor, while y is the response variable. Essentially, x predicts y, because y depends on x. 
+
+### Regression analysis is used in various fields, such as:
+
+- **Finance**: Predicting stock prices based on historical data.
+- **Healthcare**: Assessing the impact of lifestyle factors on disease risk.
+- **Marketing**: Understanding how advertising spend affects sales.
+- **Economics**: Forecasting economic growth based on multiple indicators.
+- **Engineering**: Modeling system performance based on different parameters.
+    
+Source: 
+
+https://www.statology.org/linear-regression/ 
+
+Now, we will show how one can preform a simple linear regression while predicting one variable based on
+another. For this example, we will use the in-built R dataset 'mtcars' as the data source. 
+
+```{r Activity1}
+#Goal: Preform a simple linear regression using 'mtcars'
+
+#Inputs: 
+#First, we load in our packages and define our variables: 
+library(ggplot2)
+data <- mtcars
+
+#Creating the model using the R function 'lm'
+model1 <- lm(mpg ~ hp, data = mtcars)
+
+#Output: Here we display the results
+summary(model1)
+
+```
+
+Conclusion: We successfully defined and explained what regression analysis is and how it works, as well as gave an example of how to preform a simple linear regression and how to visualize it using code.
+
+## Activity 2: Multiple Linear Regression
+For this section, we will extend the concept from Activity 1 to multiple linear regression so that we can understand how the process works for multiple predictor variables. 
+
+```{r Activity2}
+#Goal: Preform a multiple linear regression
+
+#Inputs: 
+#First, we load in our packages and define our variables: 
+library(ggplot2)
+data <- mtcars
+
+#Creating the model using the R function 'lm', but now we have multiple predictors
+#horsepower and weight of the car
+model2 <- lm(mpg ~ hp + wt, data = mtcars)
+
+#Output: Here we display the results
+summary(model2)
+
+```
+
+Conclusion: We successfully extended the simple linear regression to multiple predictors. 
+
+## Activity 3: Model Diagnostics and Interpretation
+In this section, we delve deeper into the concept and discuss how to interpret the model and results, as well as techniques for evaluating the assumptions of regression models. 
+
+## Interpretation of Regression Coefficients
+
+First, since we used the 'mtcars' dataset, we can interpret our coefficients as follows: 
+
+- The **intercept** represents the expected `mpg` when all predictor variables are zero.
+- The **slope for hp** indicates how `mpg` changes per unit increase in `hp`.
+- The **slope for wt** shows the impact of weight on `mpg`.
+- The **p-values** indicate statistical significance of predictors.
+- **Adjusted R²** indicates how well the model explains variance in `mpg`.
+
+## Necessary Assumptions for Regression
+
+Whenever we work with regression models, there are four criteria that must be met. It follows that to ensure our regression models meet assumptions, we check for:
+
+- **Linearity**: The relationship between predictors and the response should be linear.
+- **Independence**: Residuals should not be correlated.
+- **Homoscedasticity**: Variance of residuals should be constant.
+- **Normality**: Residuals should be normally distributed.
+
+To evaluate our regression models using R, we can check diagnostic plots as they show if our data fits the necessary assumptions. 
+
+```{r Activity3}
+#Goal of code: We will create the diagnostic plots to see if the assumptions are met
+
+#Creating the multiple linear regression model
+model2 <- lm(mpg ~ hp + wt, data = mtcars)
+
+#Input: setting up the multiple panels
+par(mfrow=c(2,2))
+
+#Output: now we are creating the plots
+plot(model2)
+```
+
+
+### Statistical Tests for Diagnostics
+Apart from the diagnostic plots, we can also preform certain statistical tests to check if the assumptions are met. 
+
+```{r statTests}
+
+#Creating the multiple linear regression model
+model2 <- lm(mpg ~ hp + wt, data = mtcars)
+
+#We can preform the Durbin-Watson test for independence of residuals:
+#First, we need a special library with regression functions. 
+library(car)
+durbinWatsonTest(model2)
+
+#We can preform the Breusch-Pagan test for homoscedasticity:
+#First, we need a special library for the function. 
+library(lmtest)
+bptest(model2)
+
+#We can preform the Shapiro-Wilk test for normality of residuals:
+shapiro.test(residuals(model2))
+```
+
+Conclusion: We successfully explained how one can interpret the coefficients of a model and preform diagnostic plots, as well as statistical tests, to verify that the necessary conditions are met for a regression model.  
+
+## Activity 4: Visualizing Regression Results
+In this section, we will show how to visualize the results we got in Activities 1 and 2 using ggplot2. 
+
+```{r Activity4}
+#Goal of code: Create visuals to understand the results 
+#from the simple linear regression and the multiple linear regression. 
+
+##Inputs: 
+#First, we load in our packages and define our variables: 
+library(ggplot2)
+data <- mtcars
+
+#Creating the simple linear regression model
+model1 <- lm(mpg ~ hp, data = mtcars)
+
+#Creating the multiple linear regression model
+model2 <- lm(mpg ~ hp + wt, data = mtcars)
+
+#Outputs: 
+#Now, we will create the visuals
+
+#This is the graph for simple linear regression
+ggplot(mtcars, aes(x = hp, y = mpg)) +
+  geom_point() +
+  geom_smooth(method = "lm", col = "blue") +
+  ggtitle("Simple Linear Regression: MPG vs Horsepower")
+
+#This is the graph for the multiple linear regression
+#We're looking at the relationship between `mpg`, `hp`, and `wt` 
+ggplot(mtcars, aes(x = hp, y = mpg, color = wt)) +
+  geom_point() +
+  geom_smooth(method = "lm", aes(group = 1), color = "blue") +
+  ggtitle("Multiple Linear Regression: MPG vs Horsepower with Weight") +
+  scale_color_gradient(low = "red", high = "blue") +
+  labs(color = "Weight")
+```
+Conclusion: We successfully created visuals using ggplot2 to understand the regression models. 
+
+## Activity 5: Embedding and Knitting
+Similar to the previous labs, in order to embed any visuals or R code into the document, we must knit the RMarkdown file together. To do this, we press the 'Knit' button in the upper left hand corner in RStudio to generate our pdf or html. 
+
+## Summary
+In this lab, we explored how to preform regression analysis with one or multiple predictors using R. We then showed how to create engaging visuals that complement the results using ggplot2, as well as how one should interpret and create diagnostic plots to better understand the models. 

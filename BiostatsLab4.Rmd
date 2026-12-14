@@ -1,0 +1,220 @@
+---
+title: 'Biostatistics Lab 4: Lab 4: Statistical Inference – Confidence Intervals'
+author: "Diana E. Dancea"
+date: "02-11-2025"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Review of Lab 3
+In the previous lab, we learned more about probability and different kinds of distributions, including the Binomial and the Normal. We also learned how to calculate the distributions and visualize them in R. In this lab, we'll actually dive a little deeper into understanding confidence intervals when given a population from a data set. 
+
+## Activity 1: Confidence Intervals Basics
+In this activity, we'll define and introduce the new topics: 
+
+- Confidence Interval: It is calculated using three parameters:  
+    - Sample statistic, such as the mean or proportion from the sample data
+    - Margin of error, which accounts for the variability in the sample, such as its standard deviation
+    - Confidence level that will be used to construct the interval, which is commonly 95%
+    
+  Essentially, the confidence intervals tell us how likely a value is to be in a give range within the data.
+  
+The general formula for calculating confidence intervals is: 
+$$CI = \bar{x} \pm Z_{\alpha/2} * \frac{\sigma}{\sqrt{n}}$$
+
+where 
+
+- $\bar{x}$ is the sample mean
+
+- $Z_{\alpha/2}$ is the critical value from the normal distribution
+
+- $\sigma$ is the standard deviation
+
+- $n$ is the sample size
+
+    
+Source: 
+
+https://www.statology.org/understanding-confidence-intervals-what-they-are-and-how-to-use-them/
+
+Now, we will show to calculate confidence intervals for population parameters using sample data.
+
+```{r act1}
+#Goal of code: We will generate a random sample and then calculate the confidence interval. 
+
+#Inputs: For this example, we will set a seed to make sure the results stay consistent. 
+set.seed(143)  
+#Next, we define our random sample.
+sample_data <- rnorm(30, mean = 50, sd = 10)  
+
+#Now, we can compute our statistical values. 
+sample_mean <- mean(sample_data)
+sample_sd <- sd(sample_data)
+n <- length(sample_data)
+standard_error <- sample_sd / sqrt(n)  
+
+#This is our confidence level and critical value.
+alpha <- 0.05
+z_value <- qnorm(1 - alpha / 2)  
+#Note that our Z-score gives us 95% confidence.
+
+#Finally, we compute the confidence interval
+ci_lower <- sample_mean - z_value * standard_error
+ci_upper <- sample_mean + z_value * standard_error
+
+#Output: We display our results using a data frame.
+data.frame(
+  Sample_Mean = sample_mean,
+  Lower_CI = ci_lower,
+  Upper_CI = ci_upper
+)
+```
+Conclusion: We were able to successfully calculate the confidence intervals for population parameters using sample data.
+
+## Activity 2: One-Sample Confidence Interval
+For this section, we will learn more about one-sample confidence intervals. To make it a little more interesting, we will use an in-built dataset from R which constains 150 observations of Iris flowers with the following five attributes: `Sepal.Length`, `Sepal.Width`, `Petal.Length`, `Petal.Width`, and `Species`. 
+
+Source: https://www.statology.org/iris-dataset-r/
+
+```{r act2}
+#Goal of code: Use the Iris dataset to calculate the confidence interval for sepal length.
+
+#Inputs: First, we must load in the data and then we can compute the statistical values.
+data(iris)
+
+#We will consider the Sepal.Length value.
+sample_data <- iris$Sepal.Length  
+
+#Now, we can compute our statistical values. 
+sample_mean <- mean(sample_data) 
+sample_sd <- sd(sample_data)      
+n <- length(sample_data)         
+standard_error <- sample_sd / sqrt(n)         
+
+#This is our confidence level and critical value. 
+#Note that because we do not know the value for the population standard deviation, 
+#we estimate it using the sample standard deviation with the t-distribution, 
+#as opposed to the z-score from the Normal Distribution in the first activity.
+alpha <- 0.05
+#Our t-score is for 95% of the CI. 
+t_value <- qt(1 - alpha/2, df = n-1)  
+
+#Finally, we compute the confidence interval. 
+ci_lower <- sample_mean - t_value * standard_error
+ci_upper <- sample_mean + t_value * standard_error
+
+#Output: We display our results using a data frame.
+data.frame(
+  Confidence_Level = "95%",
+  Lower_CI = ci_lower,
+  Upper_CI = ci_upper
+)
+```
+Conclusion: Using the in-built Iris dataset, we were able to show how to calculate and compute a one-sample confidence interval. 
+
+## Activity 3: Two-Sample Confidence Interval
+In this section, we will cover how to compute a two-sample confidence interval using the same dataset from the previous activity. However, this time we will be able to look at two specific flowers to compare their sepal length. 
+```{r act3}
+
+#Goal for Activity 3: Use the Iris dataset to calculate the two-sample confidence interval.
+#Note, there are 3 species of iris flowers in the dataset: Setosa, Versicolor, and Virginica.
+#We will compare Setosa and Versicolor. 
+
+#Inputs: First, we must load in the data and then we can compute the statistical values.
+data(iris)
+#Now we create our variables for the two flowers. 
+setosa <- subset(iris, Species == "setosa")$Sepal.Length
+versicolor <- subset(iris, Species == "versicolor")$Sepal.Length
+
+#Similar to activity 2, we now compute the statistical values, 
+#but now we must do it for each flower.
+
+#Statistical values for Setosa.
+mean_setosa <- mean(setosa)
+sd_setosa <- sd(setosa)
+n_setosa <- length(setosa)
+
+#Statistical values for Versicolor. 
+mean_versicolor <- mean(versicolor)
+sd_versicolor <- sd(versicolor)
+n_versicolor <- length(versicolor)
+
+#Now, we must compute the standard error of the difference in means
+se_diff <- sqrt((sd_setosa^2 / n_setosa) + (sd_versicolor^2 / n_versicolor))
+
+#This is our confidence level and critical value. 
+alpha <- 0.05
+#This is the approximation of the degrees of freedom.
+df <- min(n_setosa - 1, n_versicolor - 1)  
+#This is a t-score for 95% CI. 
+t_value <- qt(1 - alpha/2, df) 
+
+#Finally, we compute the confidence interval.
+mean_diff <- mean_setosa - mean_versicolor
+ci_lower <- mean_diff - t_value * se_diff
+ci_upper <- mean_diff + t_value * se_diff
+
+#Output: We display our results using a data frame.
+data.frame(
+  Confidence_Level = "95%",
+  Mean_Difference = mean_diff,
+  Lower_CI = ci_lower,
+  Upper_CI = ci_upper
+)
+```
+Conclusion: Given the results we get, we see that for the 95% confidence interval, it is from -1.107636 to -0.7523641. It is important to note that typically if 0 is included in the interval, there is a significant difference between the two flowers, however, we see that 0 is not included in the range we get for this example. This implies that we cannot conclude a significant statistical difference between the sepal lengths of the two flowers. 
+
+
+## Activity 4: Visualizing Confidence Intervals
+For this section, we will visualize the results we have computed thus far. 
+
+```{r act4}
+#Goal of code: Use ggplot to visualize the confidence intervals of the Iris dataset. 
+
+#Inputs: First, we must load the dataset and the necessary libraries for visualizing. 
+data(iris)
+#This stops any messages from the packages that appear in the document. 
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(dplyr)
+})
+
+
+#Now, we are filtering the data to only include the two species of flowers. 
+iris_filtered <- iris %>% filter(Species %in% c("setosa", "versicolor"))
+
+#Here, we compute sample statistics and summarize it so we can display it in the next step. 
+summary_stats <- iris_filtered %>%
+  group_by(Species) %>%
+  summarise(
+    Mean = mean(Sepal.Length),
+    SD = sd(Sepal.Length),
+    N = n(),
+    SE = SD / sqrt(N),  
+    Lower_CI = Mean - qt(0.975, df = N-1) * SE,
+    Upper_CI = Mean + qt(0.975, df = N-1) * SE
+  )
+
+#Output: We display our results using a tibble and then generate our plot.
+summary_stats
+
+#Creating the plot with the summary data and ggplot.
+ggplot(summary_stats, aes(x = Species, y = Mean)) +
+  geom_point(size = 4, color = "blue") +  # Mean points
+  geom_errorbar(aes(ymin = Lower_CI, ymax = Upper_CI), width = 0.2, color = "red") +  
+  labs(title = "95% Confidence Intervals for Sepal Length",
+       x = "Species",
+       y = "Mean Sepal Length (cm)") +
+  theme_minimal()
+
+```
+Conclusion: Using the in-built Iris dataset, we were able to show how to calculate and compute a statistical values, including the 95% confidence interval for the two flower species Setosa and Versicolor. 
+
+## Activity 5: Embedding and Knitting
+Similar to the previous labs, in order to embed any visuals or R code into the document, we must knit the RMardown file together. To do this, we press the 'Knit' button in the upper left hand corner in RStudio to generate our pdf or html. 
+
+## Summary
+In this lab, we explored how to calculate the confidence interval for population parameters using randomly generated sample data, as well as using the in-built R dataset Iris. We also learned how to  calculate one-sample and two-sample confidence intervals. 
